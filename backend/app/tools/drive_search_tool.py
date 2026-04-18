@@ -39,26 +39,26 @@ class DriveSearchTool(BaseTool):
     def _run(self, query: str, max_results: int = 10) -> str:
         """Execute Drive search."""
         try:
-            # Get user's Google integration
-            google_integration = next(
-                (i for i in self.user.integrations if i.provider == "google"),
+            # Get user's Drive integration
+            drive_integration = next(
+                (i for i in self.user.integrations if i.provider == "drive"),
                 None
             )
             
-            if not google_integration:
+            if not drive_integration:
                 return "Google Drive is not connected. Please connect your Google account first."
             
             # Check if token needs refresh
-            if google_integration.expires_at and google_integration.expires_at < datetime.utcnow():
+            if drive_integration.expires_at and drive_integration.expires_at < datetime.utcnow():
                 logger.info(f"Refreshing expired Google token for user {self.user.id}")
-                refresh_google_token(self.db, google_integration)
-                self.db.refresh(google_integration)
+                refresh_google_token(self.db, drive_integration)
+                self.db.refresh(drive_integration)
             
             # Build credentials
             import os
             creds = Credentials(
-                token=google_integration.access_token,
-                refresh_token=google_integration.refresh_token,
+                token=drive_integration.access_token,
+                refresh_token=drive_integration.refresh_token,
                 token_uri="https://oauth2.googleapis.com/token",
                 client_id=os.getenv("GOOGLE_CLIENT_ID"),
                 client_secret=os.getenv("GOOGLE_CLIENT_SECRET")

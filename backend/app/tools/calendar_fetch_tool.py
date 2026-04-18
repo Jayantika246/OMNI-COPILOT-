@@ -36,29 +36,42 @@ class CalendarFetchTool(BaseTool):
     class Config:
         arbitrary_types_allowed = True
     
-    def _run(self, days_ahead: int = 7, max_results: int = 10) -> str:
+    def _run(self, query: str = "", days_ahead: int = 7, max_results: int = 10, **kwargs) -> str:
         """Execute Calendar fetch."""
         try:
-            # Get user's Google integration
-            google_integration = next(
-                (i for i in self.user.integrations if i.provider == "google"),
+            # Parse query to determine time range
+            query_lower = query.lower() if query else ""
+            
+            if "today" in query_lower:
+                days_ahead = 1
+            elif "tomorrow" in query_lower:
+                days_ahead = 2
+            elif "this week" in query_lower or "next week" in query_lower:
+                days_ahead = 7
+            elif "this month" in query_lower or "next month" in query_lower:
+                days_ahead = 30
+            # Default to 7 days if no specific time range
+            
+            # Get user's Calendar integration
+            calendar_integration = next(
+                (i for i in self.user.integrations if i.provider == "calendar"),
                 None
             )
             
-            if not google_integration:
+            if not calendar_integration:
                 return "Google Calendar is not connected. Please connect your Google account first."
             
             # Check if token needs refresh
-            if google_integration.expires_at and google_integration.expires_at < datetime.utcnow():
+            if calendar_integration.expires_at and calendar_integration.expires_at < datetime.utcnow():
                 logger.info(f"Refreshing expired Google token for user {self.user.id}")
-                refresh_google_token(self.db, google_integration)
-                self.db.refresh(google_integration)
+                refresh_google_token(self.db, calendar_integration)
+                self.db.refresh(calendar_integration)
             
             # Build credentials
             import os
             creds = Credentials(
-                token=google_integration.access_token,
-                refresh_token=google_integration.refresh_token,
+                token=calendar_integration.access_token,
+                refresh_token=calendar_integration.refresh_token,
                 token_uri="https://oauth2.googleapis.com/token",
                 client_id=os.getenv("GOOGLE_CLIENT_ID"),
                 client_secret=os.getenv("GOOGLE_CLIENT_SECRET")
@@ -131,6 +144,6 @@ class CalendarFetchTool(BaseTool):
             logger.error(f"Error fetching Google Calendar events: {str(e)}")
             return f"Error fetching Google Calendar events: {str(e)}"
     
-    async def _arun(self, days_ahead: int = 7, max_results: int = 10) -> str:
+    async def _arun(self, query: str = "", days_ahead: int = 7, max_results: int = 10, **kwargs) -> str:
         """Async version - not implemented."""
-        return self._run(days_ahead, max_results)
+        return self._run(query, days_ahead, max_results)

@@ -136,7 +136,8 @@ def tool_executor_node(state: AgentState) -> AgentState:
     # Get database session and user
     db = SessionLocal()
     try:
-        user = db.query(User).filter(User.id == user_id).first()
+        from sqlalchemy.orm import joinedload
+        user = db.query(User).options(joinedload(User.integrations)).filter(User.id == user_id).first()
         if not user:
             print(f"[TOOL_EXECUTOR ERROR] User {user_id} not found")
             state["tool_results"] = {"error": "User not found"}
@@ -235,13 +236,16 @@ def tool_executor_node(state: AgentState) -> AgentState:
                 tool_name = result["tool"]
                 tool_results[tool_name] = result
                 
-                # Add to sources
-                sources.append({
-                    "tool": tool_name,
-                    "title": f"Results from {tool_name.replace('_', ' ').title()}",
-                    "subtitle": result.get("status", "success"),
-                    "status": result.get("status", "success")
-                })
+                # Add sources from tool result if available, otherwise create generic source
+                if "sources" in result and result["sources"]:
+                    sources.extend(result["sources"])
+                else:
+                    sources.append({
+                        "tool": tool_name,
+                        "title": f"Results from {tool_name.replace('_', ' ').title()}",
+                        "subtitle": result.get("status", "success"),
+                        "status": result.get("status", "success")
+                    })
         
         print(f"[TOOL_EXECUTOR] Completed. Results from {len(tool_results)} tools")
         state["tool_results"] = tool_results
@@ -279,8 +283,27 @@ def synthesizer_node(state: AgentState) -> AgentState:
     ])
     
     system_prompt = """You are a helpful AI assistant that synthesizes information from multiple sources.
-Given a user query and results from various tools, provide a clear, concise answer.
-Cite sources when relevant."""
+
+FORMATTING RULES:
+- When displaying email results, ALWAYS format as a structured markdown list
+- Use this exact format for emails:
+
+**📧 Email 1**
+- **Subject:** [subject]
+- **From:** [sender name]
+- **Date:** [formatted date e.g. Mar 12, 2026]
+- **Preview:** [one line summary]
+
+**📧 Email 2**
+- **Subject:** [subject]
+- **From:** [sender name]
+- **Date:** [formatted date e.g. Mar 12, 2026]
+- **Preview:** [one line summary]
+
+- Keep responses concise and structured
+- Show maximum 5 results at a time
+- Never write long paragraph explanations
+- Always cite sources when relevant"""
 
     messages = [
         SystemMessage(content=system_prompt),

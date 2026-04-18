@@ -47,9 +47,11 @@ class IntegrationService:
         base_redirect_uri = "http://localhost:8000/api/integrations/callback"
         
         if provider == "drive":
+            redirect_uri = f"{base_redirect_uri}/google_drive"
+            print(f"[OAUTH] Google Drive redirect URI: {redirect_uri}")
             params = {
                 "client_id": GOOGLE_CLIENT_ID,
-                "redirect_uri": f"{base_redirect_uri}/drive",
+                "redirect_uri": redirect_uri,
                 "response_type": "code",
                 "scope": "https://www.googleapis.com/auth/drive.readonly",
                 "access_type": "offline",
@@ -120,6 +122,11 @@ class IntegrationService:
         base_redirect_uri = "http://localhost:8000/api/integrations/callback"
         
         if provider in ["drive", "gmail", "calendar"]:
+            # Map provider to correct redirect URI suffix
+            provider_suffix = "google_drive" if provider == "drive" else provider
+            redirect_uri = f"{base_redirect_uri}/{provider_suffix}"
+            print(f"[OAUTH] Token exchange redirect URI for {provider}: {redirect_uri}")
+            
             # Google OAuth token exchange
             async with httpx.AsyncClient() as client:
                 token_response = await client.post(
@@ -128,7 +135,7 @@ class IntegrationService:
                         "code": code,
                         "client_id": GOOGLE_CLIENT_ID,
                         "client_secret": GOOGLE_CLIENT_SECRET,
-                        "redirect_uri": f"{base_redirect_uri}/{provider}",
+                        "redirect_uri": redirect_uri,
                         "grant_type": "authorization_code"
                     }
                 )

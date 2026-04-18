@@ -77,8 +77,12 @@ async def integration_callback(
 ):
     """Handle OAuth callback for a provider"""
     try:
+        # Map callback provider to internal provider name
+        internal_provider = "drive" if provider == "google_drive" else provider
+        print(f"[OAUTH] Callback received for {provider}, mapped to {internal_provider}")
+        
         result = await IntegrationService.handle_integration_callback(
-            provider=provider,
+            provider=internal_provider,
             code=code,
             state=state,
             db=db
