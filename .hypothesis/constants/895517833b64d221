@@ -1,0 +1,4 @@
+# file: C:\Users\hp\AppData\Roaming\Python\Python313\site-packages\opt_einsum\backends\torch.py
+# hypothesis_version: 6.151.9
+
+['build_expression', 'cpu', 'cuda', 'einsum', 'evaluate_constants', 'tensordot', 'to_torch', 'torch', 'transpose', '{},{}->{}']

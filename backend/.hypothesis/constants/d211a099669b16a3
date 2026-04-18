@@ -1,0 +1,4 @@
+# file: C:\Users\hp\OneDrive\Desktop\omni copilot\backend\app\api\chat.py
+# hypothesis_version: 6.151.9
+
+[0.01, 500, '...', '/api', '/chat', 'Cache-Control', 'Connection', 'X-Accel-Buffering', 'assistant', 'chat', 'filter', 'final_response', 'keep-alive', 'no', 'no-cache', 'query', 'selected_tools', 'sources', 'text/event-stream', 'tool_results', 'user', 'user_id']

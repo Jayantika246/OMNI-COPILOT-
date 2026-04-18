@@ -1,0 +1,4 @@
+# file: C:\Users\hp\OneDrive\Desktop\omni copilot\backend\app\database.py
+# hypothesis_version: 6.151.9
+
+['DATABASE_URL', 'check_same_thread', 'sqlite']

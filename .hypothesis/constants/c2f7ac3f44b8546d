@@ -1,0 +1,4 @@
+# file: C:\Users\hp\AppData\Roaming\Python\Python313\site-packages\google\auth\_cloud_sdk.py
+# hypothesis_version: 6.151.9
+
+['--account=', '.config', 'APPDATA', 'C:', 'SystemDrive', '\\', 'auth', 'config', 'gcloud', 'gcloud.cmd', 'get', 'nt', 'print-access-token', 'project', 'utf-8', 'w', '~']

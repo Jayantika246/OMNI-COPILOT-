@@ -1,0 +1,4 @@
+# file: C:\Users\hp\AppData\Roaming\Python\Python313\site-packages\optree\treespec.py
+# hypothesis_version: 6.151.9
+
+['defaultdict', 'deque', 'dict', 'from_collection', 'leaf', 'list', 'namedtuple', 'none', 'ordereddict', 'structseq', 'tuple']

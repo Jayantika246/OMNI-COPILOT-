@@ -1,0 +1,4 @@
+# file: C:\Users\hp\AppData\Roaming\Python\Python313\site-packages\langchain_groq\data\_profiles.py
+# hypothesis_version: 6.151.9
+
+[128, 8192, 16384, 32768, 131072, 262144, 'audio_inputs', 'audio_outputs', 'gemma2-9b-it', 'image_inputs', 'image_outputs', 'llama-3.1-8b-instant', 'llama-guard-3-8b', 'llama3-70b-8192', 'llama3-8b-8192', 'max_input_tokens', 'max_output_tokens', 'mistral-saba-24b', 'openai/gpt-oss-120b', 'openai/gpt-oss-20b', 'qwen-qwq-32b', 'qwen/qwen3-32b', 'reasoning_output', 'tool_calling', 'video_inputs', 'video_outputs']

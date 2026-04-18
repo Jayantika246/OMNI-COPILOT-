@@ -1,0 +1,4 @@
+# file: C:\Users\hp\AppData\Roaming\Python\Python313\site-packages\opt_einsum\helpers.py
+# hypothesis_version: 6.151.9
+
+['__array_interface__', 'abcdefghijklmopqABC', 'compute_size_by_dict', 'find_contraction', 'flop_count']

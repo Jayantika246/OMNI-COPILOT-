@@ -1,0 +1,4 @@
+# file: C:\Users\hp\OneDrive\Desktop\omni copilot\backend\app\api\integrations.py
+# hypothesis_version: 6.151.9
+
+[400, 500, '/api/integrations', '/callback/{provider}', '/connect/{provider}', 'integrations', 'url', 'user_id']

@@ -1,0 +1,4 @@
+# file: C:\Users\hp\OneDrive\Desktop\omni copilot\backend\app\services\auth_service.py
+# hypothesis_version: 6.151.9
+
+[200, '&', 'Authorization', 'GOOGLE_CLIENT_ID', 'GOOGLE_CLIENT_SECRET', 'GOOGLE_REDIRECT_URI', 'HS256', 'JWT_SECRET', 'access_token', 'access_type', 'authorization_code', 'client_id', 'client_secret', 'code', 'consent', 'email', 'exp', 'google', 'grant_type', 'id', 'name', 'offline', 'openid email profile', 'prompt', 'redirect_uri', 'response_type', 'scope', 'token', 'user', 'user_id']

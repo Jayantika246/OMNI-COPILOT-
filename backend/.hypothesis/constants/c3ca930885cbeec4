@@ -1,0 +1,4 @@
+# file: C:\Users\hp\OneDrive\Desktop\omni copilot\backend\app\services\integration_service.py
+# hypothesis_version: 6.151.9
+
+[200, 365, 3600, '&', 'GOOGLE_CLIENT_ID', 'GOOGLE_CLIENT_SECRET', 'Invalid OAuth state', 'NOTION_CLIENT_ID', 'NOTION_CLIENT_SECRET', 'SLACK_CLIENT_ID', 'SLACK_CLIENT_SECRET', 'access_token', 'access_type', 'authorization_code', 'calendar', 'client_id', 'client_secret', 'code', 'consent', 'drive', 'expires_in', 'gmail', 'grant_type', 'notion', 'offline', 'ok', 'owner', 'prompt', 'provider', 'read', 'redirect_uri', 'refresh_token', 'response_type', 'scope', 'slack', 'state', 'success', 'user']

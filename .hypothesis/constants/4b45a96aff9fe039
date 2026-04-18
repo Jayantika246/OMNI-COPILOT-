@@ -1,0 +1,4 @@
+# file: C:\Users\hp\AppData\Roaming\Python\Python313\site-packages\google\oauth2\reauth.py
+# hypothesis_version: 6.151.9
+
+[',', '/{}:continue', ':start', 'AUTHENTICATED', 'CHALLENGE_PENDING', 'CHALLENGE_REQUIRED', 'READY', 'RESPOND', 'action', 'challengeId', 'challengeType', 'challenges', 'client_id', 'client_secret', 'error', 'error_subtype', 'grant_type', 'invalid_grant', 'invalid_rapt', 'proposalResponse', 'rapt', 'rapt_required', 'refresh_token', 'scope', 'sessionId', 'status']

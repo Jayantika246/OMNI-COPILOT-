@@ -1,0 +1,4 @@
+# file: C:\Users\hp\AppData\Roaming\Python\Python313\site-packages\langchain_groq\_compat.py
+# hypothesis_version: 6.151.9
+
+['args', 'arguments', 'code_interpreter', 'executed_tools', 'extras', 'groq', 'index', 'name', 'non_standard', 'output', 'python', 'reasoning', 'reasoning_content', 'search', 'server_tool_call', 'server_tool_result', 'text', 'type', 'value', 'web_search']

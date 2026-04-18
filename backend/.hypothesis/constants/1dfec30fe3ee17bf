@@ -1,0 +1,4 @@
+# file: C:\Users\hp\AppData\Roaming\Python\Python313\site-packages\groq\types\batch_list_response.py
+# hypothesis_version: 6.151.9
+
+['BatchListResponse', 'Data', 'DataErrors', 'DataErrorsData', 'DataRequestCounts', 'batch', 'cancelled', 'cancelling', 'completed', 'expired', 'failed', 'finalizing', 'in_progress', 'list', 'validating']

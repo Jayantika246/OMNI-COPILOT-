@@ -1,0 +1,4 @@
+# file: C:\Users\hp\OneDrive\Desktop\omni copilot\backend\app\agent\nodes.py
+# hypothesis_version: 6.151.9
+
+[0.1, 0.7, ',', 'GROQ_API_KEY', 'Mock subtitle', 'all', 'calendar', 'calendar_fetch', 'docs', 'drive_search', 'error', 'filter', 'final_response', 'gmail_search', 'mail', 'notion_search', 'query', 'results', 'selected_tools', 'slack_search', 'sources', 'status', 'subtitle', 'success', 'title', 'tool', 'tool_results', 'user_id']

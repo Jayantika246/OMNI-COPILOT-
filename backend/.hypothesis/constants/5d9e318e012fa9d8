@@ -1,0 +1,4 @@
+# file: C:\Users\hp\AppData\Roaming\Python\Python313\site-packages\langchain_core\messages\block_translators\langchain_v0.py
+# hypothesis_version: 6.151.9
+
+['audio', 'base64', 'data', 'dict[str, Any]', 'extras', 'file', 'id', 'image', 'mime_type', 'non_standard', 'source_type', 'text', 'text-plain', 'text/plain', 'type', 'types.ContentBlock', 'url', 'value']

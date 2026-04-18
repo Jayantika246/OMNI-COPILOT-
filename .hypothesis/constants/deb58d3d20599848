@@ -1,0 +1,4 @@
+# file: C:\Users\hp\AppData\Roaming\Python\Python313\site-packages\safetensors\torch.py
+# hypothesis_version: 6.151.9
+
+[', ', '.', 'BF16', 'BOOL', 'F16', 'F32', 'F64', 'F8_E4M3', 'F8_E5M2', 'I16', 'I32', 'I64', 'I8', 'U8', 'big', 'cpu', 'data', 'dtype', 'float8_e4m3fn', 'float8_e5m2', 'meta', 'pt', 'shape']

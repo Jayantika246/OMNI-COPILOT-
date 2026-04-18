@@ -1,0 +1,4 @@
+# file: C:\Users\hp\AppData\Roaming\Python\Python313\site-packages\google\oauth2\credentials.py
+# hypothesis_version: 6.151.9
+
+['%Y-%m-%dT%H:%M:%S', ', ', '.', 'Z', '_account', '_client_id', '_client_secret', '_cred_file_path', '_default_scopes', '_granted_scopes', '_id_token', '_quota_project_id', '_rapt_token', '_refresh_handler', '_refresh_token', '_refresh_worker', '_scopes', '_token_uri', '_trust_boundary', '_universe_domain', 'account', 'client_id', 'client_secret', 'credential_source', 'credential_type', 'expiry', 'id_token', 'principal', 'quota_project_id', 'r', 'rapt_token', 'refresh_token', 'scope', 'scopes', 'token', 'token_uri', 'trust_boundary', 'universe_domain', 'user credentials', 'utf-8']

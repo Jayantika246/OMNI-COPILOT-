@@ -1,0 +1,4 @@
+# file: C:\Users\hp\AppData\Roaming\Python\Python313\site-packages\google\oauth2\webauthn_types.py
+# hypothesis_version: 6.151.9
+
+['allowCredentials', 'appid', 'authenticatorData', 'challenge', 'clientDataJSON', 'error', 'extensions', 'get', 'getResponse', 'id', 'origin', 'public-key', 'requestData', 'response', 'responseData', 'rpId', 'signature', 'timeout', 'transports', 'type', 'userHandle', 'userVerification']

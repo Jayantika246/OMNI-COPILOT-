@@ -1,0 +1,88 @@
+.sourceCard {
+  background-color: var(--bg-secondary);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 8px;
+  padding: 12px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  transition: all 0.2s;
+}
+
+.sourceCard.clickable {
+  cursor: pointer;
+}
+
+.sourceCard.clickable:hover {
+  border-color: rgba(255, 255, 255, 0.2);
+  background-color: rgba(255, 255, 255, 0.02);
+}
+
+.sourceCard.clickable:focus {
+  outline: 2px solid rgba(147, 51, 234, 0.5);
+  outline-offset: 2px;
+}
+
+.sourceIcon {
+  width: 36px;
+  height: 36px;
+  border-radius: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  color: white;
+}
+
+.sourceIcon[data-tool="drive"] {
+  background: linear-gradient(135deg, #4285f4 0%, #34a853 100%);
+}
+
+.sourceIcon[data-tool="gmail"] {
+  background: linear-gradient(135deg, #ea4335 0%, #fbbc04 100%);
+}
+
+.sourceIcon[data-tool="calendar"] {
+  background: linear-gradient(135deg, #4285f4 0%, #1a73e8 100%);
+}
+
+.sourceIcon[data-tool="notion"] {
+  background: linear-gradient(135deg, #000000 0%, #2e2e2e 100%);
+}
+
+.sourceIcon[data-tool="slack"] {
+  background: linear-gradient(135deg, #611f69 0%, #e01e5a 100%);
+}
+
+.sourceInfo {
+  flex: 1;
+  min-width: 0;
+}
+
+.sourceTitle {
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--text-primary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.sourceSubtitle {
+  font-size: 12px;
+  color: var(--text-secondary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  margin-top: 2px;
+}
+
+.sourceStatus {
+  font-size: 11px;
+  color: var(--text-secondary);
+  padding: 4px 8px;
+  background-color: rgba(255, 255, 255, 0.05);
+  border-radius: 4px;
+  flex-shrink: 0;
+  font-weight: 500;
+}

@@ -1,0 +1,4 @@
+# file: C:\Users\hp\OneDrive\Desktop\omni copilot\backend\app\tools\calendar_fetch_tool.py
+# hypothesis_version: 6.151.9
+
+['%Y-%m-%d %I:%M %p', '+00:00', 'GOOGLE_CLIENT_ID', 'GOOGLE_CLIENT_SECRET', 'No title', 'T', 'Unknown', 'Z', 'attendees', 'calendar', 'calendar_fetch', 'date', 'dateTime', 'description', 'email', 'end', 'google', 'items', 'location', 'primary', 'start', 'startTime', 'summary', 'v3']

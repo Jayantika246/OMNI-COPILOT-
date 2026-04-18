@@ -1,0 +1,4 @@
+# file: C:\Users\hp\AppData\Roaming\Python\Python313\site-packages\google\oauth2\challenges.py
+# hypothesis_version: 6.151.9
+
+[120000, '=', 'PASSWORD', 'Plugin error: {}.\n', 'SAML', 'SECURITY_KEY', 'Webauthn Error: {}.\n', 'applicationId', 'ascii', 'authenticatorData', 'challenge', 'challenge is None', 'challenges', 'clientData', 'credential', 'key', 'keyHandle', 'keyHandle is None', 'relyingPartyId', 'required', 'securityKey', 'securityKey is None', 'securityKeyReplyType', 'signatureData']

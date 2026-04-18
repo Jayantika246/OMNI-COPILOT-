@@ -1,0 +1,4 @@
+# file: C:\Users\hp\OneDrive\Desktop\omni copilot\backend\app\api\auth.py
+# hypothesis_version: 6.151.9
+
+[400, 500, '/api/auth', '/google', '/google/callback', 'auth', 'google', 'url']

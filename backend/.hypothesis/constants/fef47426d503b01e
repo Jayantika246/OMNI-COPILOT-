@@ -1,0 +1,4 @@
+# file: C:\Users\hp\OneDrive\Desktop\omni copilot\backend\app\api\dependencies.py
+# hypothesis_version: 6.151.9
+
+['Bearer', 'User not found', 'WWW-Authenticate']
