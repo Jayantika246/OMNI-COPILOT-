@@ -27,10 +27,23 @@ export interface Message {
 
 export interface Source {
   tool: 'drive' | 'gmail' | 'calendar' | 'notion' | 'slack';
+  type?: string;
   title: string;
   subtitle: string;
   status: string;
   url?: string;
+  metadata?: {
+    fileType?: string;
+    icon?: string;
+    color?: string;
+    size?: string;
+    description?: string;
+    thumbnail?: string;
+    from?: string;
+    date?: string;
+    snippet?: string;
+    [key: string]: any;
+  };
 }
 
 export interface ChatRequest {

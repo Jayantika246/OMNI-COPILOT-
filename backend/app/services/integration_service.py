@@ -66,7 +66,7 @@ class IntegrationService:
                 "client_id": GOOGLE_CLIENT_ID,
                 "redirect_uri": f"{base_redirect_uri}/gmail",
                 "response_type": "code",
-                "scope": "https://www.googleapis.com/auth/gmail.readonly",
+                "scope": "https://www.googleapis.com/auth/gmail.readonly https://www.googleapis.com/auth/gmail.send",
                 "access_type": "offline",
                 "prompt": "consent",
                 "state": state
@@ -149,7 +149,7 @@ class IntegrationService:
                 if provider == "drive":
                     scope = "https://www.googleapis.com/auth/drive.readonly"
                 elif provider == "gmail":
-                    scope = "https://www.googleapis.com/auth/gmail.readonly"
+                    scope = "https://www.googleapis.com/auth/gmail.readonly https://www.googleapis.com/auth/gmail.send"
                 else:  # calendar
                     scope = "https://www.googleapis.com/auth/calendar.readonly"
                 

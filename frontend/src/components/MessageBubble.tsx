@@ -11,6 +11,9 @@ interface MessageBubbleProps {
 }
 
 export default function MessageBubble({ role, content, sources, activeFilter = 'all' }: MessageBubbleProps) {
+  // Always show text for assistant messages
+  const shouldShowText = role === 'user' || content.trim().length > 0;
+  
   return (
     <div className={`${styles.messageBubble} ${styles[role]}`}>
       <div className={styles.avatar}>
@@ -25,9 +28,11 @@ export default function MessageBubble({ role, content, sources, activeFilter = '
         )}
       </div>
       <div className={styles.content}>
-        <div className={styles.text}>
-          <ReactMarkdown>{content}</ReactMarkdown>
-        </div>
+        {shouldShowText && (
+          <div className={styles.text}>
+            <ReactMarkdown>{content}</ReactMarkdown>
+          </div>
+        )}
         {sources && sources.length > 0 && (
           <SourceCardGrid sources={sources} activeFilter={activeFilter} />
         )}

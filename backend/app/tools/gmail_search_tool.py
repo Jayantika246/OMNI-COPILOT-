@@ -115,7 +115,7 @@ class GmailSearchTool(BaseTool):
                 
                 # Fetch details for each message
                 detailed_results = []
-                for msg in messages[:5]:  # Limit to 5 detailed results
+                for msg in messages[:10]:  # Fetch up to 10 detailed results
                     msg_id = msg["id"]
                     detail_response = await client.get(
                         f"https://gmail.googleapis.com/gmail/v1/users/me/messages/{msg_id}",
@@ -136,13 +136,25 @@ class GmailSearchTool(BaseTool):
                         # Extract snippet
                         snippet = msg_data.get("snippet", "")
                         
+                        # Format date
+                        formatted_date = self._format_email_date(date)
+                        
+                        # Extract sender name from email
+                        sender_name = self._extract_sender_name(from_email)
+                        
                         detailed_results.append({
                             "id": msg_id,
                             "subject": subject,
                             "from": from_email,
+                            "sender_name": sender_name,
                             "date": date,
-                            "snippet": snippet
+                            "formatted_date": formatted_date,
+                            "snippet": snippet,
+                            "url": f"https://mail.google.com/mail/u/0/#inbox/{msg_id}"
                         })
+                
+                # Store metadata for sources
+                self._email_metadata = detailed_results
                 
                 # Format results for synthesizer
                 formatted_results = self._format_results(detailed_results)
@@ -164,34 +176,55 @@ class GmailSearchTool(BaseTool):
         if not results:
             return "No Gmail messages found."
         
-        formatted = f"Found {len(results)} Gmail messages:\n\n"
+        formatted = f"Found {len(results)} Gmail message(s):\n\n"
         
         for i, msg in enumerate(results, 1):
-            formatted += f"{i}. Subject: {msg['subject']}\n"
-            formatted += f"   From: {msg['from']}\n"
-            formatted += f"   Date: {msg['date']}\n"
-            formatted += f"   Preview: {msg['snippet'][:200]}...\n\n"
+            formatted += f"📧 **Email {i}**\n"
+            formatted += f"   **Subject:** {msg['subject']}\n"
+            formatted += f"   **From:** {msg['sender_name']}\n"
+            formatted += f"   **Date:** {msg['formatted_date']}\n"
+            formatted += f"   **Preview:** {msg['snippet'][:150]}...\n"
+            formatted += f"   [Open in Gmail]({msg['url']})\n\n"
         
         return formatted
     
-    def get_source_metadata(self, results: List[Dict[str, Any]]) -> List[Dict[str, str]]:
+    def _format_email_date(self, date_str: str) -> str:
+        """Format email date to readable format."""
+        try:
+            from email.utils import parsedate_to_datetime
+            dt = parsedate_to_datetime(date_str)
+            return dt.strftime('%b %d, %Y')
+        except:
+            return date_str
+    
+    def _extract_sender_name(self, from_email: str) -> str:
+        """Extract sender name from email header."""
+        # Format: "Name <email@example.com>" or just "email@example.com"
+        if '<' in from_email:
+            return from_email.split('<')[0].strip().strip('"')
+        return from_email
+    
+    def get_sources(self) -> List[Dict[str, str]]:
         """
         Extract source metadata for display in UI.
         
-        Args:
-            results: List of message dictionaries
-            
         Returns:
             List of source metadata dictionaries
         """
         sources = []
-        for msg in results:
+        for msg in getattr(self, '_email_metadata', []):
             sources.append({
                 "tool": "gmail",
+                "type": "email",
                 "title": msg["subject"],
-                "subtitle": msg["from"],
-                "status": "success",
-                "url": f"https://mail.google.com/mail/u/0/#inbox/{msg['id']}"
+                "subtitle": f"{msg['sender_name']} • {msg['formatted_date']}",
+                "url": msg["url"],
+                "metadata": {
+                    "from": msg["from"],
+                    "date": msg["date"],
+                    "snippet": msg["snippet"][:200]
+                },
+                "status": "success"
             })
         return sources
 

@@ -15,7 +15,8 @@ export async function sendChatMessage(
   onToken: (token: string) => void,
   onSources: (sources: any[]) => void,
   onError: (error: string) => void,
-  onDone: () => void
+  onDone: () => void,
+  onConversationId?: (conversationId: number) => void
 ): Promise<void> {
   try {
     const response = await fetch(`${API_BASE_URL}/api/chat`, {
@@ -30,6 +31,12 @@ export async function sendChatMessage(
     if (!response.ok) {
       const errorData = await response.json().catch(() => ({ detail: 'Unknown error' }));
       throw new Error(errorData.detail || `HTTP error! status: ${response.status}`);
+    }
+
+    // Extract conversation ID from headers
+    const conversationIdHeader = response.headers.get('X-Conversation-Id');
+    if (conversationIdHeader && onConversationId) {
+      onConversationId(parseInt(conversationIdHeader, 10));
     }
 
     if (!response.body) {

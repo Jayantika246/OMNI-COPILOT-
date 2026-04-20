@@ -1,15 +1,78 @@
 import { useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useIntegrationsStore } from '../stores/integrationsStore';
+import { useConversationsStore } from '../stores/conversationsStore';
+import { useChatStore } from '../stores/chatStore';
 import styles from './IntegrationsPanelSidebar.module.css';
 
 export default function IntegrationsPanelSidebar() {
   const { integrations, fetchIntegrations } = useIntegrationsStore();
+  const {
+    conversations,
+    currentConversationId,
+    fetchConversations,
+    setCurrentConversation,
+  } = useConversationsStore();
+  const { setMessages, setCurrentConversation: setChatConversation } = useChatStore();
   const navigate = useNavigate();
 
   useEffect(() => {
     fetchIntegrations();
-  }, [fetchIntegrations]);
+    fetchConversations();
+    // Cleanup empty conversations on load
+    cleanupEmptyConversations();
+  }, [fetchIntegrations, fetchConversations]);
+
+  const cleanupEmptyConversations = async () => {
+    try {
+      const token = localStorage.getItem('token');
+      await fetch('http://localhost:8000/api/conversations/cleanup', {
+        method: 'POST',
+        headers: {
+          'Authorization': `Bearer ${token}`,
+        },
+      });
+    } catch (error) {
+      console.error('Failed to cleanup empty conversations:', error);
+    }
+  };
+
+  const handleNewChat = () => {
+    // Clear current conversation and messages
+    setCurrentConversation(null);
+    setChatConversation(null);
+    setMessages([]);
+  };
+
+  const handleSelectConversation = async (id: number) => {
+    setCurrentConversation(id);
+    setChatConversation(id);
+    
+    const conversationMessages = await useConversationsStore.getState().fetchConversationMessages(id);
+    const typedMessages = conversationMessages.map(msg => ({
+      ...msg,
+      role: msg.role as 'user' | 'assistant',
+    }));
+    setMessages(typedMessages);
+  };
+
+  const handleDeleteConversation = async (e: React.MouseEvent, id: number) => {
+    e.stopPropagation();
+    if (confirm('Delete this conversation?')) {
+      await useConversationsStore.getState().deleteConversation(id);
+      // If we deleted the current conversation, clear the chat
+      if (id === currentConversationId) {
+        setCurrentConversation(null);
+        setChatConversation(null);
+        setMessages([]);
+      }
+    }
+  };
+
+  const truncateTitle = (title: string, maxLength: number = 35) => {
+    if (title.length <= maxLength) return title;
+    return title.substring(0, maxLength) + '...';
+  };
 
   const getProviderIcon = (provider: string) => {
     switch (provider) {
@@ -65,54 +128,82 @@ export default function IntegrationsPanelSidebar() {
     }
   };
 
+  // Show only last 5 conversations
+  const recentConversations = conversations.slice(0, 5);
+
   return (
     <div className={styles.panel}>
-      <div className={styles.header}>
-        <h2 className={styles.title}>Integrations</h2>
+      {/* Conversations Section */}
+      <div className={styles.conversationsSection}>
+        <div className={styles.sectionHeader}>
+          <h3 className={styles.sectionTitle}>Conversations</h3>
+          <button className={styles.newChatButton} onClick={handleNewChat} title="New chat">
+            +
+          </button>
+        </div>
+        <div className={styles.conversationsList}>
+          {recentConversations.length === 0 ? (
+            <div className={styles.emptyState}>No conversations yet</div>
+          ) : (
+            recentConversations.map((conversation) => (
+              <div
+                key={conversation.id}
+                className={`${styles.conversationItem} ${
+                  conversation.id === currentConversationId ? styles.active : ''
+                }`}
+                onClick={() => handleSelectConversation(conversation.id)}
+                title={conversation.title}
+              >
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                  <path d="M20 2H4C2.9 2 2 2.9 2 4V22L6 18H20C21.1 18 22 17.1 22 16V4C22 2.9 21.1 2 20 2Z" fill="currentColor"/>
+                </svg>
+                <span className={styles.conversationTitle}>
+                  {truncateTitle(conversation.title)}
+                </span>
+                <button
+                  className={styles.deleteButton}
+                  onClick={(e) => handleDeleteConversation(e, conversation.id)}
+                  title="Delete conversation"
+                  aria-label="Delete conversation"
+                >
+                  ×
+                </button>
+              </div>
+            ))
+          )}
+        </div>
       </div>
-      <div className={styles.integrationsList}>
-        {integrations.map((integration) => (
-          <div key={integration.id} className={styles.integrationItem}>
-            <div className={styles.integrationIcon}>
-              {getProviderIcon(integration.provider)}
+
+      {/* Integrations Section */}
+      <div className={styles.integrationsSection}>
+        <div className={styles.sectionHeader}>
+          <h3 className={styles.sectionTitle}>Integrations</h3>
+        </div>
+        <div className={styles.integrationsList}>
+          {integrations.map((integration) => (
+            <div key={integration.id} className={styles.integrationItem}>
+              <div className={styles.integrationIcon}>
+                {getProviderIcon(integration.provider)}
+              </div>
+              <div className={styles.integrationInfo}>
+                <span className={styles.integrationName}>
+                  {getProviderName(integration.provider)}
+                </span>
+              </div>
+              <div
+                className={`${styles.statusDot} ${
+                  integration.connected ? styles.connected : styles.disconnected
+                }`}
+                aria-label={integration.connected ? 'Connected' : 'Disconnected'}
+              />
             </div>
-            <div className={styles.integrationInfo}>
-              <span className={styles.integrationName}>
-                {getProviderName(integration.provider)}
-              </span>
-            </div>
-            <div
-              className={`${styles.statusDot} ${
-                integration.connected ? styles.connected : styles.disconnected
-              }`}
-              aria-label={integration.connected ? 'Connected' : 'Disconnected'}
-            />
-          </div>
-        ))}
+          ))}
+        </div>
       </div>
+
       <button 
         className={styles.connectMoreButton}
         onClick={() => navigate('/onboarding')}
-        style={{
-          width: '100%',
-          padding: '12px',
-          marginTop: 'auto',
-          background: 'transparent',
-          border: '1px solid #444',
-          borderRadius: '8px',
-          color: '#888',
-          cursor: 'pointer',
-          fontSize: '14px',
-          transition: 'all 0.2s'
-        }}
-        onMouseOver={(e) => {
-          e.currentTarget.style.background = '#2a2a2a';
-          e.currentTarget.style.color = '#e0e0e0';
-        }}
-        onMouseOut={(e) => {
-          e.currentTarget.style.background = 'transparent';
-          e.currentTarget.style.color = '#888';
-        }}
       >
         + Connect more
       </button>

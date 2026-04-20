@@ -23,36 +23,14 @@ export default function WorkspacePage() {
     <div className={styles.workspace}>
       <IconRailSidebar activeView={activeView} onViewChange={setActiveView} />
       <IntegrationsPanelSidebar />
-      <div style={{ flex: 1, display: 'flex', flexDirection: 'column' }}>
+      <div className={styles.mainContent}>
         {/* Top bar with user profile */}
-        <div style={{
-          display: 'flex',
-          justifyContent: 'flex-end',
-          alignItems: 'center',
-          padding: '12px 24px',
-          borderBottom: '1px solid #2a2a2a',
-          background: '#1a1a1a'
-        }}>
-          <div style={{
-            display: 'flex',
-            alignItems: 'center',
-            gap: '12px'
-          }}>
-            <span style={{ color: '#e0e0e0', fontSize: '14px' }}>
+        <div className={styles.topBar}>
+          <div className={styles.userProfile}>
+            <span className={styles.userName}>
               {user?.name || user?.email}
             </span>
-            <div style={{
-              width: '36px',
-              height: '36px',
-              borderRadius: '50%',
-              background: 'linear-gradient(135deg, #667eea 0%, #764ba2 100%)',
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              color: 'white',
-              fontWeight: '600',
-              fontSize: '14px'
-            }}>
+            <div className={styles.userAvatar}>
               {getUserInitials()}
             </div>
           </div>

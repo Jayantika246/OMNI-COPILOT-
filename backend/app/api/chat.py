@@ -139,17 +139,23 @@ async def chat(
         
         # Get or create conversation
         conversation_id = request.conversation_id
+        is_new_conversation = False
         
         if not conversation_id:
-            # Create new conversation with first few words as title
-            title = " ".join(request.message.split()[:5]) + "..."
+            # Create new conversation with truncated first message as title
+            # Take first 35 characters of the message
+            title = request.message[:35].strip()
+            if len(request.message) > 35:
+                title = title + "..."
+            
             conversation = ChatService.create_conversation(
                 db=db,
                 user_id=current_user.id,
                 title=title
             )
             conversation_id = conversation.id
-            print(f"[CHAT] Created new conversation {conversation_id}")
+            is_new_conversation = True
+            print(f"[CHAT] Created new conversation {conversation_id} with title: {title}")
         
         # Return SSE stream
         return StreamingResponse(
@@ -164,7 +170,8 @@ async def chat(
             headers={
                 "Cache-Control": "no-cache",
                 "Connection": "keep-alive",
-                "X-Accel-Buffering": "no"
+                "X-Accel-Buffering": "no",
+                "X-Conversation-Id": str(conversation_id)
             }
         )
         

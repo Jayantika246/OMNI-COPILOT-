@@ -18,6 +18,8 @@ interface ChatState {
   clearStreamingContent: () => void;
   setError: (error: string | null) => void;
   completeStreamingMessage: (sources?: Source[]) => void;
+  setMessages: (messages: Message[]) => void;
+  setCurrentConversation: (conversationId: number | null) => void;
 }
 
 export const useChatStore = create<ChatState>((set, get) => ({
@@ -87,6 +89,7 @@ export const useChatStore = create<ChatState>((set, get) => ({
     // Clear previous error and streaming content
     set({ error: null, streamingContent: '', isStreaming: true });
 
+    // Use current conversation ID from state
     const conversationId = get().currentConversation?.id;
 
     await sendChatMessage(
@@ -114,6 +117,21 @@ export const useChatStore = create<ChatState>((set, get) => ({
         if (streamingContent) {
           get().completeStreamingMessage();
         }
+      },
+      // onConversationId
+      (newConversationId: number) => {
+        if (!conversationId) {
+          // New conversation was created, update the store
+          get().setCurrentConversation(newConversationId);
+          // Also update the conversations store and refresh the list
+          import('./conversationsStore').then(({ useConversationsStore }) => {
+            useConversationsStore.getState().setCurrentConversation(newConversationId);
+            // Refresh conversations list to show the new one
+            setTimeout(() => {
+              useConversationsStore.getState().fetchConversations();
+            }, 500);
+          });
+        }
       }
     );
   },
@@ -121,5 +139,15 @@ export const useChatStore = create<ChatState>((set, get) => ({
   streamResponse: (conversationId: number) => {
     // This method is kept for backward compatibility but not used in SSE implementation
     console.log('Streaming response for conversation:', conversationId);
+  },
+  
+  setMessages: (messages: Message[]) => {
+    set({ messages });
+  },
+  
+  setCurrentConversation: (conversationId: number | null) => {
+    set((state) => ({
+      currentConversation: conversationId ? { ...state.currentConversation, id: conversationId } as Conversation : null,
+    }));
   },
 }));

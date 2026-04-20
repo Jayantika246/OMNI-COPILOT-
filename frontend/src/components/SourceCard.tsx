@@ -1,5 +1,8 @@
 import type { Source } from '../types';
 import styles from './SourceCard.module.css';
+import { FileCard } from './FileCard';
+import { EmailCard } from './EmailCard';
+import { EmailSentCard } from './EmailSentCard';
 
 interface SourceCardProps {
   source: Source;
@@ -57,6 +60,51 @@ const getToolIcon = (tool: Source['tool']) => {
 };
 
 export default function SourceCard({ source }: SourceCardProps) {
+  // Use specialized card for email sent confirmation
+  if (source.tool === 'gmail' && source.type === 'email_sent' && source.metadata) {
+    const meta = source.metadata;
+    return (
+      <EmailSentCard
+        to={meta.to || source.subtitle?.replace('To: ', '') || 'Unknown'}
+        subject={meta.subject || source.title?.replace('Email sent: ', '') || 'No Subject'}
+        timestamp={meta.timestamp}
+      />
+    );
+  }
+
+  // Use specialized card for Drive files with metadata
+  if (source.tool === 'drive' && source.type === 'file' && source.metadata) {
+    const meta = source.metadata;
+    return (
+      <FileCard
+        name={source.title}
+        type={meta.fileType || 'FILE'}
+        icon={meta.icon || '📄'}
+        color={meta.color || '#5F6368'}
+        owner={source.subtitle?.split('•')[0]?.trim() || 'Unknown'}
+        modified={source.subtitle?.split('•')[1]?.trim() || 'Unknown'}
+        size={meta.size}
+        description={meta.description}
+        url={source.url || ''}
+      />
+    );
+  }
+
+  // Use specialized card for Gmail emails with metadata
+  if (source.tool === 'gmail' && source.type === 'email' && source.metadata) {
+    const meta = source.metadata;
+    return (
+      <EmailCard
+        subject={source.title}
+        from={source.subtitle?.split('•')[0]?.trim() || 'Unknown'}
+        date={source.subtitle?.split('•')[1]?.trim() || 'Unknown'}
+        snippet={meta.snippet || ''}
+        url={source.url || ''}
+      />
+    );
+  }
+
+  // Fallback to default card
   const handleClick = () => {
     if (source.url) {
       window.open(source.url, '_blank', 'noopener,noreferrer');

@@ -7,6 +7,14 @@ export interface Conversation {
   created_at: string;
 }
 
+interface Message {
+  id: number;
+  role: string;
+  content: string;
+  sources: any[];
+  createdAt: string;
+}
+
 interface ConversationsState {
   conversations: Conversation[];
   currentConversationId: number | null;
@@ -17,6 +25,7 @@ interface ConversationsState {
   createConversation: (title: string) => Promise<Conversation | null>;
   deleteConversation: (id: number) => Promise<void>;
   setCurrentConversation: (id: number | null) => void;
+  fetchConversationMessages: (id: number) => Promise<Message[]>;
 }
 
 export const useConversationsStore = create<ConversationsState>((set, get) => ({
@@ -104,5 +113,26 @@ export const useConversationsStore = create<ConversationsState>((set, get) => ({
   
   setCurrentConversation: (id: number | null) => {
     set({ currentConversationId: id });
+  },
+  
+  fetchConversationMessages: async (id: number) => {
+    try {
+      const token = localStorage.getItem('token');
+      const response = await fetch(`http://localhost:8000/api/conversations/${id}/messages`, {
+        headers: {
+          'Authorization': `Bearer ${token}`,
+        },
+      });
+      
+      if (!response.ok) {
+        throw new Error('Failed to fetch messages');
+      }
+      
+      const messages = await response.json();
+      return messages;
+    } catch (error) {
+      console.error('Error fetching messages:', error);
+      return [];
+    }
   },
 }));

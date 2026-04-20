@@ -34,12 +34,29 @@ async def list_conversations(
     current_user: User = Depends(get_current_user),
     db: Session = Depends(get_db)
 ):
-    """List all conversations for the current user."""
+    """List all conversations with messages for the current user."""
+    from ..models.message import Message
+    from sqlalchemy import exists
+    
+    # Only return conversations that have at least one message
     conversations = db.query(Conversation).filter(
-        Conversation.user_id == current_user.id
+        Conversation.user_id == current_user.id,
+        exists().where(Message.conversation_id == Conversation.id)
     ).order_by(Conversation.created_at.desc()).all()
     
     return conversations
+
+
+@router.post("/cleanup")
+async def cleanup_empty_conversations(
+    current_user: User = Depends(get_current_user),
+    db: Session = Depends(get_db)
+):
+    """Delete all empty conversations (with no messages) for the current user."""
+    from ..services.chat_service import ChatService
+    
+    count = ChatService.cleanup_empty_conversations(db, current_user.id)
+    return {"message": f"Deleted {count} empty conversations"}
 
 
 @router.get("/{conversation_id}", response_model=ConversationResponse)
@@ -76,6 +93,40 @@ async def create_conversation(
     db.refresh(conversation)
     
     return conversation
+
+
+@router.get("/{conversation_id}/messages")
+async def get_conversation_messages(
+    conversation_id: int,
+    current_user: User = Depends(get_current_user),
+    db: Session = Depends(get_db)
+):
+    """Get all messages for a conversation."""
+    from ..models.message import Message
+    
+    # Verify conversation belongs to user
+    conversation = db.query(Conversation).filter(
+        Conversation.id == conversation_id,
+        Conversation.user_id == current_user.id
+    ).first()
+    
+    if not conversation:
+        raise HTTPException(status_code=404, detail="Conversation not found")
+    
+    messages = db.query(Message).filter(
+        Message.conversation_id == conversation_id
+    ).order_by(Message.created_at).all()
+    
+    return [
+        {
+            "id": msg.id,
+            "role": msg.role,
+            "content": msg.content,
+            "sources": msg.sources or [],
+            "createdAt": msg.created_at.isoformat()
+        }
+        for msg in messages
+    ]
 
 
 @router.delete("/{conversation_id}")

@@ -1,25 +1,12 @@
 .sourceCardGrid {
   margin-top: 12px;
-  display: grid;
-  grid-template-columns: repeat(2, 1fr);
+  display: flex;
+  flex-direction: column;
   gap: 8px;
-  max-width: 600px;
+  max-width: 100%;
 }
 
-/* Responsive: single column on smaller screens */
-@media (max-width: 640px) {
-  .sourceCardGrid {
-    grid-template-columns: 1fr;
-  }
-}
-
-/* If there's only 1 source, don't stretch it */
-.sourceCardGrid:has(:only-child) {
-  grid-template-columns: 1fr;
-  max-width: 300px;
-}
-
-/* If there are 3 sources, make a 2+1 layout */
-.sourceCardGrid:has(:nth-child(3):last-child) {
-  grid-template-columns: repeat(2, 1fr);
+/* Email and file cards should be full width */
+.sourceCardGrid > * {
+  width: 100%;
 }

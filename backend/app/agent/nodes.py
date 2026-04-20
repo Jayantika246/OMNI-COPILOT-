@@ -45,12 +45,12 @@ def router_node(state: AgentState) -> AgentState:
     print(f"[ROUTER] Filter preference: {filter_pref}")
     
     # Define available tools
-    all_tools = ["drive_search", "gmail_search", "calendar_fetch", "notion_search", "slack_search"]
+    all_tools = ["drive_search", "gmail_search", "calendar_fetch", "notion_search", "slack_search", "send_email"]
     
     # Map filters to tools
     filter_tool_map = {
         "docs": ["drive_search", "notion_search"],
-        "mail": ["gmail_search"],
+        "mail": ["gmail_search", "send_email"],
         "calendar": ["calendar_fetch"],
         "all": all_tools
     }
@@ -73,6 +73,7 @@ Tool descriptions:
 - calendar_fetch: Fetch Google Calendar events
 - notion_search: Search Notion pages and databases
 - slack_search: Search Slack messages
+- send_email: Send an email via Gmail (use when user wants to send, compose, or email someone)
 
 Respond with ONLY a comma-separated list of tool names to use. No explanation."""
 
@@ -123,6 +124,7 @@ def tool_executor_node(state: AgentState) -> AgentState:
     from ..tools.calendar_fetch_tool import CalendarFetchTool
     from ..tools.notion_search_tool import NotionSearchTool
     from ..tools.slack_search_tool import SlackSearchTool
+    from ..tools.send_email_tool import SendEmailTool
     from ..database import SessionLocal
     from ..models.user import User
     
@@ -189,6 +191,12 @@ def tool_executor_node(state: AgentState) -> AgentState:
             except Exception as e2:
                 print(f"[TOOL_EXECUTOR] Could not initialize slack_search: {e2}")
         
+        # Try Send Email tool
+        try:
+            tool_map["send_email"] = SendEmailTool(db=db, user_id=user_id)
+        except Exception as e:
+            print(f"[TOOL_EXECUTOR] Could not initialize send_email: {e}")
+        
         print(f"[TOOL_EXECUTOR] Successfully initialized {len(tool_map)} tools: {list(tool_map.keys())}")
         
         def execute_tool(tool_name: str) -> Dict[str, Any]:
@@ -204,8 +212,46 @@ def tool_executor_node(state: AgentState) -> AgentState:
                         "status": "error"
                     }
                 
-                # Run tool synchronously
-                result = tool._run(query=query)
+                # Special handling for send_email tool - extract parameters from query
+                if tool_name == "send_email":
+                    # Use LLM to extract email parameters
+                    extract_prompt = f"""Extract email parameters from this query: "{query}"
+
+Return ONLY a JSON object with these fields:
+- to: recipient email address
+- subject: email subject line
+- body: email body content
+
+If any field is missing, use reasonable defaults or ask for clarification.
+Example: {{"to": "user@example.com", "subject": "Hello", "body": "Hi there!"}}"""
+                    
+                    try:
+                        if llm:
+                            extract_response = llm.invoke([HumanMessage(content=extract_prompt)])
+                            import json
+                            # Try to parse JSON from response
+                            content = extract_response.content.strip()
+                            # Remove markdown code blocks if present
+                            if "```json" in content:
+                                content = content.split("```json")[1].split("```")[0].strip()
+                            elif "```" in content:
+                                content = content.split("```")[1].split("```")[0].strip()
+                            
+                            params = json.loads(content)
+                            result = tool._run(
+                                to=params.get("to", ""),
+                                subject=params.get("subject", ""),
+                                body=params.get("body", "")
+                            )
+                        else:
+                            result = "Send email tool requires GROQ_API_KEY to extract parameters"
+                    except Exception as e:
+                        print(f"[TOOL_EXECUTOR] Error extracting email parameters: {e}")
+                        result = f"Could not extract email parameters from query. Please specify: recipient email, subject, and body."
+                else:
+                    # Run tool synchronously with query parameter
+                    result = tool._run(query=query)
+                
                 print(f"[TOOL_EXECUTOR] {tool_name} completed successfully")
                 
                 return {
@@ -236,10 +282,19 @@ def tool_executor_node(state: AgentState) -> AgentState:
                 tool_name = result["tool"]
                 tool_results[tool_name] = result
                 
-                # Add sources from tool result if available, otherwise create generic source
-                if "sources" in result and result["sources"]:
-                    sources.extend(result["sources"])
-                else:
+                # Try to get structured sources from tool if available
+                tool_instance = tool_map.get(tool_name)
+                if tool_instance and hasattr(tool_instance, 'get_sources'):
+                    try:
+                        tool_sources = tool_instance.get_sources()
+                        if tool_sources:
+                            sources.extend(tool_sources)
+                            print(f"[TOOL_EXECUTOR] Extracted {len(tool_sources)} sources from {tool_name}")
+                    except Exception as e:
+                        print(f"[TOOL_EXECUTOR] Could not extract sources from {tool_name}: {e}")
+                
+                # Fallback: create generic source if no structured sources
+                if not sources or not any(s.get("tool") == tool_name for s in sources):
                     sources.append({
                         "tool": tool_name,
                         "title": f"Results from {tool_name.replace('_', ' ').title()}",
@@ -247,7 +302,7 @@ def tool_executor_node(state: AgentState) -> AgentState:
                         "status": result.get("status", "success")
                     })
         
-        print(f"[TOOL_EXECUTOR] Completed. Results from {len(tool_results)} tools")
+        print(f"[TOOL_EXECUTOR] Completed. Results from {len(tool_results)} tools, {len(sources)} sources")
         state["tool_results"] = tool_results
         state["sources"] = sources
         

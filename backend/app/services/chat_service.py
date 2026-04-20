@@ -13,6 +13,35 @@ class ChatService:
         db.commit()
         db.refresh(conversation)
         return conversation
+    
+    @staticmethod
+    def update_conversation_title(db: Session, conversation_id: int, title: str) -> None:
+        """Update conversation title"""
+        conversation = db.query(Conversation).filter(
+            Conversation.id == conversation_id
+        ).first()
+        if conversation:
+            conversation.title = title
+            db.commit()
+    
+    @staticmethod
+    def cleanup_empty_conversations(db: Session, user_id: int) -> int:
+        """Delete all conversations with no messages for a user"""
+        from sqlalchemy import select, func
+        
+        # Find conversations with no messages
+        subquery = select(MessageModel.conversation_id).distinct()
+        empty_conversations = db.query(Conversation).filter(
+            Conversation.user_id == user_id,
+            ~Conversation.id.in_(subquery)
+        ).all()
+        
+        count = len(empty_conversations)
+        for conv in empty_conversations:
+            db.delete(conv)
+        
+        db.commit()
+        return count
 
     @staticmethod
     def get_conversation_messages(db: Session, conversation_id: int) -> List[MessageModel]:
