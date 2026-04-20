@@ -5,12 +5,14 @@ import { useAuthStore } from '../stores/authStore';
 import IntegrationCard from '../components/IntegrationCard';
 import styles from './OnboardingPage.module.css';
 
-const providers: Array<'drive' | 'gmail' | 'calendar' | 'notion' | 'slack'> = [
+const providers: Array<'drive' | 'gmail' | 'calendar' | 'notion' | 'slack' | 'discord' | 'meet'> = [
   'drive',
   'gmail',
   'calendar',
   'notion',
-  'slack'
+  'slack',
+  'discord',
+  'meet'
 ];
 
 export default function OnboardingPage() {
@@ -131,6 +133,30 @@ export default function OnboardingPage() {
     skipIntegration(provider);
   };
 
+  const handleDisconnect = async (provider: string) => {
+    if (confirm(`Are you sure you want to disconnect ${provider}?`)) {
+      try {
+        const response = await fetch(`http://localhost:8000/api/integrations/disconnect/${provider}`, {
+          method: 'DELETE',
+          headers: {
+            'Authorization': `Bearer ${useAuthStore.getState().token}`,
+          },
+        });
+
+        if (response.ok) {
+          // Refresh integrations list
+          fetchIntegrations();
+          setJustConnected(null);
+        } else {
+          alert('Failed to disconnect integration');
+        }
+      } catch (error) {
+        console.error('Error disconnecting:', error);
+        alert('Failed to disconnect integration');
+      }
+    }
+  };
+
   const handleContinue = () => {
     if (hasAtLeastOneConnection) {
       navigate('/workspace');
@@ -160,6 +186,7 @@ export default function OnboardingPage() {
                 connected={isConnected(provider)}
                 onConnect={() => handleConnect(provider)}
                 onSkip={() => handleSkip(provider)}
+                onDisconnect={() => handleDisconnect(provider)}
               />
             ))}
           </div>

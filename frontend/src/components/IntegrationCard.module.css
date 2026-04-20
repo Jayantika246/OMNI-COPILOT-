@@ -90,6 +90,13 @@
   background: rgba(255, 255, 255, 0.02);
 }
 
+.connectedSection {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-md);
+  width: 100%;
+}
+
 .connectedBadge {
   padding: var(--spacing-md) var(--spacing-lg);
   background: rgba(20, 184, 166, 0.15);
@@ -98,4 +105,27 @@
   font-size: 14px;
   font-weight: 600;
   width: 100%;
+}
+
+.disconnectButton {
+  padding: var(--spacing-sm) var(--spacing-md);
+  background: transparent;
+  color: #ef4444;
+  border: 1px solid rgba(239, 68, 68, 0.5);
+  border-radius: var(--radius-md);
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all var(--transition-normal);
+  width: 100%;
+}
+
+.disconnectButton:hover {
+  background: rgba(239, 68, 68, 0.1);
+  border-color: #ef4444;
+  color: #ef4444;
+}
+
+.disconnectButton:active {
+  background: rgba(239, 68, 68, 0.15);
 }

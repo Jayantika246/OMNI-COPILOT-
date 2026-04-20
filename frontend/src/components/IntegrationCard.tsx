@@ -1,10 +1,11 @@
 import styles from './IntegrationCard.module.css';
 
 interface IntegrationCardProps {
-  provider: 'drive' | 'gmail' | 'calendar' | 'notion' | 'slack';
+  provider: 'drive' | 'gmail' | 'calendar' | 'notion' | 'slack' | 'discord' | 'meet';
   connected: boolean;
   onConnect: () => void;
   onSkip: () => void;
+  onDisconnect?: () => void;
 }
 
 const providerInfo = {
@@ -32,10 +33,20 @@ const providerInfo = {
     name: 'Slack',
     logo: '💬',
     description: 'Search team messages and channels'
+  },
+  discord: {
+    name: 'Discord',
+    logo: '🎮',
+    description: 'Search your Discord messages and servers'
+  },
+  meet: {
+    name: 'Google Meet',
+    logo: '📹',
+    description: 'Schedule and manage Google Meet calls'
   }
 };
 
-export default function IntegrationCard({ provider, connected, onConnect, onSkip }: IntegrationCardProps) {
+export default function IntegrationCard({ provider, connected, onConnect, onSkip, onDisconnect }: IntegrationCardProps) {
   const info = providerInfo[provider];
 
   return (
@@ -45,7 +56,14 @@ export default function IntegrationCard({ provider, connected, onConnect, onSkip
       <p className={styles.description}>{info.description}</p>
       
       {connected ? (
-        <div className={styles.connectedBadge}>✓ Connected</div>
+        <div className={styles.connectedSection}>
+          <div className={styles.connectedBadge}>✓ Connected</div>
+          {onDisconnect && (
+            <button className={styles.disconnectButton} onClick={onDisconnect}>
+              Disconnect
+            </button>
+          )}
+        </div>
       ) : (
         <div className={styles.actions}>
           <button className={styles.connectButton} onClick={onConnect}>

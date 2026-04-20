@@ -106,6 +106,18 @@ export default function IntegrationsPanelSidebar() {
             <path d="M6 2C4.9 2 4 2.9 4 4V16C4 17.1 4.9 18 6 18H18C19.1 18 20 17.1 20 16V4C20 2.9 19.1 2 18 2H6ZM6 4H18V16H6V4ZM7 6V8H17V6H7ZM7 10V12H14V10H7Z" fill="currentColor"/>
           </svg>
         );
+      case 'discord':
+        return (
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M19.27 5.33C17.94 4.71 16.5 4.26 15 4C14.83 4.3 14.64 4.71 14.5 5.03C12.93 4.79 11.37 4.79 9.83 5.03C9.69 4.71 9.5 4.3 9.32 4C7.82 4.26 6.38 4.71 5.05 5.33C2.44 9.24 1.73 13.04 2.08 16.78C3.86 18.09 5.58 18.91 7.27 19.43C7.66 18.9 8.01 18.34 8.31 17.75C7.75 17.54 7.22 17.28 6.72 16.98C6.86 16.87 6.99 16.76 7.12 16.64C10.24 18.09 13.76 18.09 16.88 16.64C17.01 16.76 17.14 16.87 17.28 16.98C16.78 17.28 16.25 17.54 15.69 17.75C15.99 18.34 16.34 18.9 16.73 19.43C18.42 18.91 20.14 18.09 21.92 16.78C22.32 12.45 21.26 8.69 19.27 5.33ZM8.68 14.56C7.68 14.56 6.86 13.64 6.86 12.52C6.86 11.4 7.66 10.48 8.68 10.48C9.7 10.48 10.52 11.4 10.5 12.52C10.5 13.64 9.7 14.56 8.68 14.56ZM15.32 14.56C14.32 14.56 13.5 13.64 13.5 12.52C13.5 11.4 14.3 10.48 15.32 10.48C16.34 10.48 17.16 11.4 17.14 12.52C17.14 13.64 16.34 14.56 15.32 14.56Z" fill="currentColor"/>
+          </svg>
+        );
+      case 'meet':
+        return (
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M17 10.5V7C17 6.45 16.55 6 16 6H4C3.45 6 3 6.45 3 7V17C3 17.55 3.45 18 4 18H16C16.55 18 17 17.55 17 17V13.5L21 17.5V6.5L17 10.5Z" fill="currentColor"/>
+          </svg>
+        );
       default:
         return null;
     }
@@ -123,6 +135,10 @@ export default function IntegrationsPanelSidebar() {
         return 'Notion';
       case 'slack':
         return 'Slack';
+      case 'discord':
+        return 'Discord';
+      case 'meet':
+        return 'Google Meet';
       default:
         return provider;
     }

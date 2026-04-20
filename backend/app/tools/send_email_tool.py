@@ -142,7 +142,7 @@ class SendEmailTool(BaseTool):
                     "subject": subject,
                     "body": body,
                     "message_id": message_id,
-                    "timestamp": datetime.utcnow().isoformat(),
+                    "timestamp": datetime.utcnow().strftime('%Y-%m-%dT%H:%M:%S.%fZ'),
                     "status": "sent"
                 }]
                 

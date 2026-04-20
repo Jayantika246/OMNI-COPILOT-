@@ -14,12 +14,15 @@ export const EmailSentCard: React.FC<EmailSentCardProps> = ({
 }) => {
   const formatTime = () => {
     if (timestamp) {
-      return new Date(timestamp).toLocaleTimeString('en-US', {
+      // Parse the ISO timestamp and format it
+      const date = new Date(timestamp);
+      return date.toLocaleTimeString('en-US', {
         hour: 'numeric',
         minute: '2-digit',
         hour12: true
       });
     }
+    // If no timestamp provided, use current time
     return new Date().toLocaleTimeString('en-US', {
       hour: 'numeric',
       minute: '2-digit',

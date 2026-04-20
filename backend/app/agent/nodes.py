@@ -45,7 +45,7 @@ def router_node(state: AgentState) -> AgentState:
     print(f"[ROUTER] Filter preference: {filter_pref}")
     
     # Define available tools
-    all_tools = ["drive_search", "gmail_search", "calendar_fetch", "notion_search", "slack_search", "send_email"]
+    all_tools = ["drive_search", "gmail_search", "calendar_fetch", "notion_search", "slack_search", "send_email", "discord_search"]
     
     # Map filters to tools
     filter_tool_map = {
@@ -74,6 +74,7 @@ Tool descriptions:
 - notion_search: Search Notion pages and databases
 - slack_search: Search Slack messages
 - send_email: Send an email via Gmail (use when user wants to send, compose, or email someone)
+- discord_search: Search Discord servers, channels, and messages
 
 Respond with ONLY a comma-separated list of tool names to use. No explanation."""
 
@@ -125,6 +126,7 @@ def tool_executor_node(state: AgentState) -> AgentState:
     from ..tools.notion_search_tool import NotionSearchTool
     from ..tools.slack_search_tool import SlackSearchTool
     from ..tools.send_email_tool import SendEmailTool
+    from ..tools.discord_search_tool import DiscordSearchTool
     from ..database import SessionLocal
     from ..models.user import User
     
@@ -196,6 +198,12 @@ def tool_executor_node(state: AgentState) -> AgentState:
             tool_map["send_email"] = SendEmailTool(db=db, user_id=user_id)
         except Exception as e:
             print(f"[TOOL_EXECUTOR] Could not initialize send_email: {e}")
+        
+        # Try Discord tool
+        try:
+            tool_map["discord_search"] = DiscordSearchTool(db=db, user_id=user_id)
+        except Exception as e:
+            print(f"[TOOL_EXECUTOR] Could not initialize discord_search: {e}")
         
         print(f"[TOOL_EXECUTOR] Successfully initialized {len(tool_map)} tools: {list(tool_map.keys())}")
         

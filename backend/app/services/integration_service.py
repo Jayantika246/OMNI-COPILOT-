@@ -27,6 +27,12 @@ SLACK_CLIENT_SECRET = os.getenv("SLACK_CLIENT_SECRET")
 SLACK_AUTH_URL = "https://slack.com/oauth/v2/authorize"
 SLACK_TOKEN_URL = "https://slack.com/api/oauth.v2.access"
 
+# Discord OAuth configuration
+DISCORD_CLIENT_ID = os.getenv("DISCORD_CLIENT_ID")
+DISCORD_CLIENT_SECRET = os.getenv("DISCORD_CLIENT_SECRET")
+DISCORD_AUTH_URL = "https://discord.com/api/oauth2/authorize"
+DISCORD_TOKEN_URL = "https://discord.com/api/oauth2/token"
+
 # Store state tokens temporarily (in production, use Redis or database)
 _oauth_states: Dict[str, int] = {}
 
@@ -108,6 +114,31 @@ class IntegrationService:
             query_string = "&".join([f"{k}={v}" for k, v in params.items()])
             return f"{SLACK_AUTH_URL}?{query_string}"
         
+        elif provider == "discord":
+            params = {
+                "client_id": DISCORD_CLIENT_ID,
+                "redirect_uri": f"{base_redirect_uri}/discord",
+                "response_type": "code",
+                "scope": "identify guilds messages.read",
+                "state": state
+            }
+            query_string = "&".join([f"{k}={v}" for k, v in params.items()])
+            return f"{DISCORD_AUTH_URL}?{query_string}"
+        
+        elif provider == "meet":
+            # Google Meet uses Google Calendar API with additional scopes
+            params = {
+                "client_id": GOOGLE_CLIENT_ID,
+                "redirect_uri": f"{base_redirect_uri}/meet",
+                "response_type": "code",
+                "scope": "https://www.googleapis.com/auth/calendar https://www.googleapis.com/auth/calendar.events",
+                "access_type": "offline",
+                "prompt": "consent",
+                "state": state
+            }
+            query_string = "&".join([f"{k}={v}" for k, v in params.items()])
+            return f"{GOOGLE_AUTH_URL}?{query_string}"
+        
         else:
             raise ValueError(f"Unsupported provider: {provider}")
 
@@ -121,7 +152,7 @@ class IntegrationService:
         user_id = _oauth_states.pop(state)
         base_redirect_uri = "http://localhost:8000/api/integrations/callback"
         
-        if provider in ["drive", "gmail", "calendar"]:
+        if provider in ["drive", "gmail", "calendar", "meet"]:
             # Map provider to correct redirect URI suffix
             provider_suffix = "google_drive" if provider == "drive" else provider
             redirect_uri = f"{base_redirect_uri}/{provider_suffix}"
@@ -150,6 +181,8 @@ class IntegrationService:
                     scope = "https://www.googleapis.com/auth/drive.readonly"
                 elif provider == "gmail":
                     scope = "https://www.googleapis.com/auth/gmail.readonly https://www.googleapis.com/auth/gmail.send"
+                elif provider == "meet":
+                    scope = "https://www.googleapis.com/auth/calendar https://www.googleapis.com/auth/calendar.events"
                 else:  # calendar
                     scope = "https://www.googleapis.com/auth/calendar.readonly"
                 
@@ -237,6 +270,41 @@ class IntegrationService:
                 
                 return {"success": True, "provider": provider}
         
+        elif provider == "discord":
+            # Discord OAuth token exchange
+            async with httpx.AsyncClient() as client:
+                token_response = await client.post(
+                    DISCORD_TOKEN_URL,
+                    data={
+                        "client_id": DISCORD_CLIENT_ID,
+                        "client_secret": DISCORD_CLIENT_SECRET,
+                        "grant_type": "authorization_code",
+                        "code": code,
+                        "redirect_uri": f"{base_redirect_uri}/discord"
+                    },
+                    headers={"Content-Type": "application/x-www-form-urlencoded"}
+                )
+                
+                if token_response.status_code != 200:
+                    raise ValueError(f"Failed to exchange code for token: {token_response.text}")
+                
+                token_data = token_response.json()
+                
+                # Store tokens
+                IntegrationService.store_oauth_tokens(
+                    db=db,
+                    user_id=user_id,
+                    provider=provider,
+                    tokens={
+                        "access_token": token_data.get("access_token"),
+                        "refresh_token": token_data.get("refresh_token"),
+                        "scope": token_data.get("scope"),
+                        "expires_in": token_data.get("expires_in", 604800)  # Discord tokens expire in 7 days
+                    }
+                )
+                
+                return {"success": True, "provider": provider}
+        
         else:
             raise ValueError(f"Unsupported provider: {provider}")
 
@@ -289,7 +357,7 @@ class IntegrationService:
         
         provider = integration.provider
         
-        if provider in ["drive", "gmail", "calendar"]:
+        if provider in ["drive", "gmail", "calendar", "meet"]:
             # Google token refresh
             async with httpx.AsyncClient() as client:
                 token_response = await client.post(
@@ -341,6 +409,34 @@ class IntegrationService:
                 
                 # Update integration with new token
                 integration.access_token = new_access_token
+                db.commit()
+                
+                return new_access_token
+        
+        elif provider == "discord":
+            # Discord token refresh
+            async with httpx.AsyncClient() as client:
+                token_response = await client.post(
+                    DISCORD_TOKEN_URL,
+                    data={
+                        "client_id": DISCORD_CLIENT_ID,
+                        "client_secret": DISCORD_CLIENT_SECRET,
+                        "grant_type": "refresh_token",
+                        "refresh_token": integration.refresh_token
+                    },
+                    headers={"Content-Type": "application/x-www-form-urlencoded"}
+                )
+                
+                if token_response.status_code != 200:
+                    raise ValueError(f"Failed to refresh token: {token_response.text}")
+                
+                token_data = token_response.json()
+                new_access_token = token_data.get("access_token")
+                expires_in = token_data.get("expires_in", 604800)
+                
+                # Update integration with new token
+                integration.access_token = new_access_token
+                integration.expires_at = datetime.utcnow() + timedelta(seconds=expires_in)
                 db.commit()
                 
                 return new_access_token

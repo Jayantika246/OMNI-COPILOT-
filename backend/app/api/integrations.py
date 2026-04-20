@@ -68,6 +68,37 @@ async def connect_integration(
         raise HTTPException(status_code=500, detail=str(e))
 
 
+@router.delete("/disconnect/{provider}")
+async def disconnect_integration(
+    provider: str,
+    current_user: User = Depends(get_current_user),
+    db: Session = Depends(get_db)
+):
+    """Disconnect an integration for the authenticated user"""
+    try:
+        # Find the integration for this user and provider
+        from app.models.integration import Integration
+        integration = db.query(Integration).filter(
+            Integration.user_id == current_user.id,
+            Integration.provider == provider
+        ).first()
+        
+        if not integration:
+            raise HTTPException(status_code=404, detail=f"{provider} integration not found")
+        
+        # Delete the integration
+        IntegrationService.revoke_integration(db, integration.id)
+        
+        return {"success": True, "message": f"{provider} disconnected successfully"}
+    except HTTPException:
+        raise
+    except Exception as e:
+        print(f"[INTEGRATIONS] Error disconnecting {provider}:", str(e))
+        import traceback
+        traceback.print_exc()
+        raise HTTPException(status_code=500, detail=str(e))
+
+
 @router.get("/callback/{provider}")
 async def integration_callback(
     provider: str,
