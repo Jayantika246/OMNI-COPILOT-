@@ -33,6 +33,12 @@ DISCORD_CLIENT_SECRET = os.getenv("DISCORD_CLIENT_SECRET")
 DISCORD_AUTH_URL = "https://discord.com/api/oauth2/authorize"
 DISCORD_TOKEN_URL = "https://discord.com/api/oauth2/token"
 
+# GitHub OAuth configuration
+GITHUB_CLIENT_ID = os.getenv("GITHUB_CLIENT_ID")
+GITHUB_CLIENT_SECRET = os.getenv("GITHUB_CLIENT_SECRET")
+GITHUB_AUTH_URL = "https://github.com/login/oauth/authorize"
+GITHUB_TOKEN_URL = "https://github.com/login/oauth/access_token"
+
 # Store state tokens temporarily (in production, use Redis or database)
 _oauth_states: Dict[str, int] = {}
 
@@ -94,6 +100,7 @@ class IntegrationService:
             return f"{GOOGLE_AUTH_URL}?{query_string}"
         
         elif provider == "notion":
+            from urllib.parse import urlencode
             params = {
                 "client_id": NOTION_CLIENT_ID,
                 "redirect_uri": f"{base_redirect_uri}/notion",
@@ -101,14 +108,14 @@ class IntegrationService:
                 "owner": "user",
                 "state": state
             }
-            query_string = "&".join([f"{k}={v}" for k, v in params.items()])
+            query_string = urlencode(params)
             return f"{NOTION_AUTH_URL}?{query_string}"
         
         elif provider == "slack":
             params = {
                 "client_id": SLACK_CLIENT_ID,
                 "redirect_uri": f"{base_redirect_uri}/slack",
-                "scope": "search:read channels:history groups:history im:history mpim:history",
+                "scope": "channels:history,channels:read,groups:history,groups:read,im:history,im:read,mpim:history,mpim:read,search:read.files",
                 "state": state
             }
             query_string = "&".join([f"{k}={v}" for k, v in params.items()])
@@ -138,6 +145,16 @@ class IntegrationService:
             }
             query_string = "&".join([f"{k}={v}" for k, v in params.items()])
             return f"{GOOGLE_AUTH_URL}?{query_string}"
+        
+        elif provider == "github":
+            params = {
+                "client_id": GITHUB_CLIENT_ID,
+                "redirect_uri": f"{base_redirect_uri}/github",
+                "scope": "repo user",
+                "state": state
+            }
+            query_string = "&".join([f"{k}={v}" for k, v in params.items()])
+            return f"{GITHUB_AUTH_URL}?{query_string}"
         
         else:
             raise ValueError(f"Unsupported provider: {provider}")
@@ -305,6 +322,47 @@ class IntegrationService:
                 
                 return {"success": True, "provider": provider}
         
+        elif provider == "github":
+            # GitHub OAuth token exchange
+            async with httpx.AsyncClient() as client:
+                token_response = await client.post(
+                    GITHUB_TOKEN_URL,
+                    data={
+                        "client_id": GITHUB_CLIENT_ID,
+                        "client_secret": GITHUB_CLIENT_SECRET,
+                        "code": code,
+                        "redirect_uri": f"{base_redirect_uri}/github"
+                    },
+                    headers={"Accept": "application/json"}
+                )
+                
+                print(f"[GITHUB] Token response status: {token_response.status_code}")
+                print(f"[GITHUB] Token response: {token_response.text}")
+                
+                if token_response.status_code != 200:
+                    raise ValueError(f"Failed to exchange code for token: {token_response.text}")
+                
+                token_data = token_response.json()
+                
+                # Check for error in response
+                if "error" in token_data:
+                    raise ValueError(f"GitHub OAuth error: {token_data.get('error_description', token_data.get('error'))}")
+                
+                # Store tokens
+                IntegrationService.store_oauth_tokens(
+                    db=db,
+                    user_id=user_id,
+                    provider=provider,
+                    tokens={
+                        "access_token": token_data.get("access_token"),
+                        "refresh_token": token_data.get("refresh_token"),
+                        "scope": token_data.get("scope", ""),
+                        "expires_in": None  # GitHub tokens don't expire
+                    }
+                )
+                
+                return {"success": True, "provider": provider}
+        
         else:
             raise ValueError(f"Unsupported provider: {provider}")
 
@@ -312,7 +370,7 @@ class IntegrationService:
     def store_oauth_tokens(db: Session, user_id: int, provider: str, tokens: dict):
         """Store OAuth tokens for a provider"""
         access_token = tokens.get("access_token")
-        refresh_token = tokens.get("refresh_token", "")
+        refresh_token = tokens.get("refresh_token") or ""
         scope = tokens.get("scope", "")
         expires_in = tokens.get("expires_in")
         

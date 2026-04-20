@@ -1,7 +1,7 @@
 import styles from './IntegrationCard.module.css';
 
 interface IntegrationCardProps {
-  provider: 'drive' | 'gmail' | 'calendar' | 'notion' | 'slack' | 'discord' | 'meet';
+  provider: 'drive' | 'gmail' | 'calendar' | 'notion' | 'slack' | 'discord' | 'meet' | 'github';
   connected: boolean;
   onConnect: () => void;
   onSkip: () => void;
@@ -43,6 +43,11 @@ const providerInfo = {
     name: 'Google Meet',
     logo: '📹',
     description: 'Schedule and manage Google Meet calls'
+  },
+  github: {
+    name: 'GitHub',
+    logo: '⚫',
+    description: 'Manage repos, issues, and pull requests'
   }
 };
 

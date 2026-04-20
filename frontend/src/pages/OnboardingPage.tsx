@@ -5,14 +5,15 @@ import { useAuthStore } from '../stores/authStore';
 import IntegrationCard from '../components/IntegrationCard';
 import styles from './OnboardingPage.module.css';
 
-const providers: Array<'drive' | 'gmail' | 'calendar' | 'notion' | 'slack' | 'discord' | 'meet'> = [
+const providers: Array<'drive' | 'gmail' | 'calendar' | 'notion' | 'slack' | 'discord' | 'meet' | 'github'> = [
   'drive',
   'gmail',
   'calendar',
   'notion',
   'slack',
   'discord',
-  'meet'
+  'meet',
+  'github'
 ];
 
 export default function OnboardingPage() {

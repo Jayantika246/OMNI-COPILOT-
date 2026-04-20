@@ -54,10 +54,12 @@ async def connect_integration(
 ):
     """Initiate OAuth flow for a provider"""
     try:
+        print(f"[INTEGRATIONS] Connecting {provider} for user {current_user.id}")
         oauth_url = IntegrationService.initiate_integration_oauth(
             provider=provider,
             user_id=current_user.id
         )
+        print(f"[INTEGRATIONS] Generated OAuth URL: {oauth_url}")
         return {"url": oauth_url}
     except ValueError as e:
         raise HTTPException(status_code=400, detail=str(e))
@@ -122,9 +124,13 @@ async def integration_callback(
         frontend_url = os.getenv("FRONTEND_URL", "http://localhost:5173")
         return RedirectResponse(url=f"{frontend_url}/onboarding?success=true&provider={provider}")
     except ValueError as e:
+        print(f"[OAUTH] ValueError in callback: {str(e)}")
         # Redirect to frontend with error
         frontend_url = os.getenv("FRONTEND_URL", "http://localhost:5173")
         return RedirectResponse(url=f"{frontend_url}/onboarding?error={str(e)}")
     except Exception as e:
+        print(f"[OAUTH] Exception in callback: {str(e)}")
+        import traceback
+        traceback.print_exc()
         frontend_url = os.getenv("FRONTEND_URL", "http://localhost:5173")
         return RedirectResponse(url=f"{frontend_url}/onboarding?error=unknown")

@@ -1,7 +1,7 @@
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from app.database import init_db
-from app.api import auth, integrations, chat, conversations
+from app.api import auth, integrations, chat, conversations, github
 
 app = FastAPI(title="Omni Copilot API", version="1.0.0")
 
@@ -19,6 +19,7 @@ app.include_router(auth.router)
 app.include_router(integrations.router)
 app.include_router(chat.router)
 app.include_router(conversations.router)
+app.include_router(github.router)
 
 
 @app.on_event("startup")

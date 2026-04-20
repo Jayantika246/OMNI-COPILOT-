@@ -6,7 +6,7 @@ export interface User {
 
 export interface Integration {
   id: number;
-  provider: 'drive' | 'gmail' | 'calendar' | 'notion' | 'slack';
+  provider: 'drive' | 'gmail' | 'calendar' | 'notion' | 'slack' | 'discord' | 'meet' | 'github';
   connected: boolean;
   scope: string;
 }
