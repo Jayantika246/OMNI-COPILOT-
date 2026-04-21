@@ -1,177 +1,262 @@
-# Omni Copilot
+# Omni Copilot 🤖
 
-A unified AI-powered workspace that searches across all your tools - Gmail, Google Drive, Calendar, Notion, and Slack.
+An AI-powered unified workspace that connects all your productivity tools in one intelligent interface. Search across Gmail, Google Drive, Calendar, Notion, Slack, Discord, and GitHub using natural language.
 
-## Features
+## ✨ Features
 
-- 🔍 **Unified Search**: Search across all your connected tools in one place
-- 💬 **AI Chat Interface**: Natural language queries powered by Groq LLM
-- 🔗 **Multiple Integrations**: Gmail, Google Drive, Calendar, Notion, Slack
-- 🎯 **Smart Filtering**: Filter results by source type
-- 📊 **Source Citations**: See where information comes from
-- 🔄 **Real-time Streaming**: Get responses as they're generated
+### 🔗 Integrations
+- **Gmail** - Search emails, send messages, smart date filtering
+- **Google Drive** - Search documents and files
+- **Google Calendar** - Fetch and manage events
+- **Google Meet** - Schedule and manage meetings
+- **Notion** - Search pages and databases
+- **Slack** - Search messages and channels
+- **Discord** - Search servers and messages
+- **GitHub** - List repos, search code, summarize projects
 
-## Quick Start
+### 🤖 AI-Powered
+- Natural language queries across all platforms
+- Intelligent tool selection based on context
+- Streaming responses with real-time updates
+- Conversation history and context awareness
+- Powered by Llama 3.3 70B via Groq
 
-### Prerequisites
+### 🎨 Modern UI
+- Clean, dark-themed interface
+- Real-time chat with typing indicators
+- Source cards with rich metadata
+- Filter by integration type (docs, mail, calendar)
+- Responsive design
 
-- Python 3.9+
-- Node.js 18+
-- Google Cloud account (for OAuth)
-- Groq API key (for LLM)
+## 🏗️ Architecture
 
-### 1. Clone and Install
-
-```bash
-# Clone the repository
-git clone <your-repo-url>
-cd omni-copilot
-
-# Install backend dependencies
-cd backend
-pip install -r requirements.txt
-
-# Install frontend dependencies
-cd ../frontend
-npm install
+### Backend (Python/FastAPI)
+```
+backend/
+├── app/
+│   ├── agent/          # LangGraph AI agent
+│   ├── api/            # REST API endpoints
+│   ├── models/         # Database models
+│   ├── services/       # Business logic
+│   ├── tools/          # LangChain tools for each integration
+│   └── main.py         # FastAPI app
+├── requirements.txt
+└── .env
 ```
 
-### 2. Set Up Google OAuth ⚠️ REQUIRED
+### Frontend (React/TypeScript)
+```
+frontend/
+├── src/
+│   ├── components/     # UI components
+│   ├── pages/          # Page components
+│   ├── stores/         # Zustand state management
+│   ├── api/            # API client
+│   └── types/          # TypeScript types
+├── package.json
+└── vite.config.ts
+```
 
-**You MUST configure Google OAuth to use real Google login.**
+## 🚀 Quick Start
 
-📖 **See `GOOGLE_OAUTH_COMPLETE_SETUP.md` for complete step-by-step instructions**
+### Prerequisites
+- Python 3.9+
+- Node.js 18+
+- Google Cloud Project (for OAuth)
+- Groq API Key
+- Pinecone API Key
 
-Quick summary:
-1. Go to [Google Cloud Console](https://console.cloud.google.com/)
-2. Enable Gmail, Drive, and Calendar APIs
-3. Configure OAuth consent screen
-4. Create OAuth 2.0 credentials
-5. Add these redirect URIs:
-   ```
-   http://localhost:8000/auth/google/callback
-   http://localhost:8000/api/integrations/callback/gmail
-   http://localhost:8000/api/integrations/callback/drive
-   http://localhost:8000/api/integrations/callback/calendar
-   ```
-6. Copy Client ID and Client Secret to `.env`
-
-### 3. Configure Environment
-
-Create `backend/.env`:
-
+### 1. Clone Repository
 ```bash
-# Google OAuth (REQUIRED)
-GOOGLE_CLIENT_ID=your-client-id-from-google-cloud
-GOOGLE_CLIENT_SECRET=your-client-secret-from-google-cloud
-GOOGLE_REDIRECT_URI=http://localhost:8000/auth/google/callback
+git clone https://github.com/Jayantika246/OMNI-COPILOT.git
+cd OMNI-COPILOT
+```
 
-# Groq API (REQUIRED)
-GROQ_API_KEY=your-groq-api-key
+### 2. Backend Setup
+```bash
+cd backend
 
+# Create virtual environment
+python -m venv venv
+source venv/bin/activate  # On Windows: venv\Scripts\activate
+
+# Install dependencies
+pip install -r requirements.txt
+
+# Copy environment template
+cp .env.example .env
+
+# Edit .env with your credentials
+# Required: GROQ_API_KEY, PINECONE_API_KEY, GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET
+```
+
+### 3. Frontend Setup
+```bash
+cd frontend
+
+# Install dependencies
+npm install
+
+# Start development server
+npm run dev
+```
+
+### 4. Run Backend
+```bash
+cd backend
+uvicorn app.main:app --reload
+```
+
+### 5. Access Application
+- Frontend: http://localhost:5173
+- Backend API: http://localhost:8000
+- API Docs: http://localhost:8000/docs
+
+## 🔐 OAuth Setup
+
+### Google Cloud Console
+1. Create project at https://console.cloud.google.com
+2. Enable APIs: Gmail, Drive, Calendar
+3. Create OAuth 2.0 credentials
+4. Add redirect URIs:
+   - `http://localhost:8000/auth/google/callback`
+   - `http://localhost:8000/api/integrations/callback/gmail`
+   - `http://localhost:8000/api/integrations/callback/google_drive`
+   - `http://localhost:8000/api/integrations/callback/calendar`
+   - `http://localhost:8000/api/integrations/callback/meet`
+
+### Other Integrations
+- **Notion**: https://www.notion.so/my-integrations
+- **Slack**: https://api.slack.com/apps
+- **Discord**: https://discord.com/developers/applications
+- **GitHub**: https://github.com/settings/developers
+
+## 📝 Environment Variables
+
+```env
 # Database
 DATABASE_URL=sqlite:///./omni_copilot.db
 
 # JWT
-JWT_SECRET=your-secret-key-here
+JWT_SECRET=your-secret-key
 JWT_ALGORITHM=HS256
 JWT_EXPIRATION_MINUTES=43200
+
+# Google OAuth
+GOOGLE_CLIENT_ID=your-client-id
+GOOGLE_CLIENT_SECRET=your-client-secret
+GOOGLE_REDIRECT_URI=http://localhost:8000/auth/google/callback
+
+# AI & Vector Search
+GROQ_API_KEY=your-groq-api-key
+PINECONE_API_KEY=your-pinecone-key
+PINECONE_INDEX_NAME=omni-copilot
+
+# Integration OAuth (optional)
+NOTION_CLIENT_ID=your-notion-client-id
+NOTION_CLIENT_SECRET=your-notion-secret
+SLACK_CLIENT_ID=your-slack-client-id
+SLACK_CLIENT_SECRET=your-slack-secret
+DISCORD_CLIENT_ID=your-discord-client-id
+DISCORD_CLIENT_SECRET=your-discord-secret
+GITHUB_CLIENT_ID=your-github-client-id
+GITHUB_CLIENT_SECRET=your-github-secret
 
 # Frontend
 FRONTEND_URL=http://localhost:5173
 ```
 
-### 4. Start the Servers
+## 🛠️ Tech Stack
 
-**Terminal 1 - Backend:**
+### Backend
+- **FastAPI** - Modern Python web framework
+- **LangChain** - AI agent framework
+- **LangGraph** - Agent workflow orchestration
+- **Groq** - LLM inference (Llama 3.3 70B)
+- **SQLAlchemy** - Database ORM
+- **Pinecone** - Vector database for semantic search
+- **httpx** - Async HTTP client
+
+### Frontend
+- **React 18** - UI library
+- **TypeScript** - Type safety
+- **Vite** - Build tool
+- **Zustand** - State management
+- **React Router** - Navigation
+
+## 📚 API Endpoints
+
+### Authentication
+- `POST /auth/register` - Register new user
+- `POST /auth/login` - Login user
+- `GET /auth/google` - Google OAuth
+- `GET /auth/google/callback` - OAuth callback
+
+### Integrations
+- `GET /api/integrations` - List user integrations
+- `POST /api/integrations/connect/{provider}` - Connect integration
+- `GET /api/integrations/callback/{provider}` - OAuth callback
+- `DELETE /api/integrations/disconnect/{provider}` - Disconnect
+
+### Chat
+- `POST /api/chat` - Send message (streaming)
+- `GET /api/conversations` - List conversations
+- `GET /api/conversations/{id}` - Get conversation
+- `DELETE /api/conversations/{id}` - Delete conversation
+
+### GitHub
+- `GET /api/integrations/github/repos` - List repositories
+- `POST /api/integrations/github/issues` - Create issue
+- `POST /api/integrations/github/pulls` - Create pull request
+- `GET /api/integrations/github/summarize` - Summarize repo
+
+## 🧪 Testing
+
 ```bash
+# Backend tests
 cd backend
-python -m uvicorn app.main:app --reload
-```
+pytest
 
-**Terminal 2 - Frontend:**
-```bash
-cd frontend
-npm run dev
-```
-
-### 5. Test the Complete Flow
-
-1. **Login**: http://localhost:5173 → Click "Sign in with Google"
-2. **Onboarding**: Connect Gmail integration
-3. **Workspace**: Send message "Find emails from last week"
-4. **Results**: See real Gmail results streaming in
-
-## Current Credentials Status
-
-Your `.env` file currently has:
-- `GOOGLE_CLIENT_ID`: `788308609912-2hj05ni90da7ttrkav1lo25m8t5t7ub5...`
-- `GOOGLE_CLIENT_SECRET`: `GOCSPX-njcyTU1_yzLoVMccpfexsZq8Bi2`
-
-⚠️ **These appear to be real credentials, but you need to verify:**
-1. They're configured in Google Cloud Console
-2. All 4 redirect URIs are added
-3. Required APIs are enabled
-4. You're added as a test user
-
-## Troubleshooting
-
-### "redirect_uri_mismatch"
-- Go to Google Cloud Console → Credentials
-- Edit OAuth client
-- Add all 4 redirect URIs exactly as shown above
-
-### "access_denied"
-- Go to OAuth consent screen
-- Add your email to "Test users"
-
-### Chat not working
-- Check `GROQ_API_KEY` in `.env`
-- See `CHAT_TROUBLESHOOTING.md`
-
-### No Gmail results
-- Verify Gmail integration is connected
-- Check Gmail API is enabled
-- Check backend logs for errors
-
-## Documentation
-
-- `GOOGLE_OAUTH_COMPLETE_SETUP.md` - Complete OAuth setup guide
-- `CHAT_TROUBLESHOOTING.md` - Chat debugging
-- `CHAT_FIX_COMPLETE.md` - Recent fixes
-- `IMPLEMENTATION_STATUS.md` - Feature status
-
-## Architecture
-
-- **Frontend**: React + TypeScript + Vite
-- **Backend**: FastAPI + Python
-- **LLM**: Groq (Llama 3.3 70B)
-- **Agent**: LangGraph
-- **Auth**: Google OAuth 2.0 + JWT
-
-## Development
-
-```bash
-# Run backend tests
-cd backend
-python test_full_pipeline.py
-
-# Run frontend tests
+# Frontend tests
 cd frontend
 npm test
-
-# Dev login (skip OAuth)
-# Click "Dev Login" button on login page
 ```
 
-## Status
+## 📦 Deployment
 
-✅ Chat working  
-✅ OAuth configured  
-✅ Gmail integration ready  
-✅ Real-time streaming  
-✅ Multi-source search  
+### Backend (Railway/Render/Fly.io)
+1. Set environment variables
+2. Deploy with `uvicorn app.main:app --host 0.0.0.0 --port $PORT`
+
+### Frontend (Vercel/Netlify)
+1. Build: `npm run build`
+2. Deploy `dist/` folder
+3. Set `VITE_API_URL` to backend URL
+
+## 🤝 Contributing
+
+1. Fork the repository
+2. Create feature branch (`git checkout -b feature/amazing-feature`)
+3. Commit changes (`git commit -m 'Add amazing feature'`)
+4. Push to branch (`git push origin feature/amazing-feature`)
+5. Open Pull Request
+
+## 📄 License
+
+MIT License - see LICENSE file for details
+
+## 👤 Author
+
+**Jayantika Bhardwaj**
+- GitHub: [@Jayantika246](https://github.com/Jayantika246)
+- Project: [OMNI-COPILOT](https://github.com/Jayantika246/OMNI-COPILOT)
+
+## 🙏 Acknowledgments
+
+- LangChain for AI agent framework
+- Groq for fast LLM inference
+- All the amazing open-source libraries used in this project
 
 ---
 
-**Need help?** Check the troubleshooting guides or open an issue.
+Made with ❤️ by Jayantika Bhardwaj
